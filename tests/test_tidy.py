@@ -801,3 +801,9 @@ def test_tidy_math_wraps_then_escapes(tmp_path=None):
     assert r"\begin{aligned}" in out
     assert r"\$5" in out           # prose dollar escaped
     assert out.count("$$") == 2     # exactly one display block, intact
+
+
+def test_tidy_math_does_not_wrap_inline_code():
+    src = "Write `$$a & b$$` or `` x` $$a & b$$ `` then $$c & d$$."
+    out = tidy("Intro text.\n\n" + src + "\n", ruleset="generic", math=True)
+    assert src.replace("$$c & d$$", r"$$\begin{aligned}c & d\end{aligned}$$") in out

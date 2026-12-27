@@ -415,3 +415,24 @@ def test_ids_round_trip_into_epub(tmp_path: Path):
         )
     assert 'id="ref-0001"' in all_xhtml
     assert 'id="ref-0002"' in all_xhtml
+
+
+@pytest.mark.parametrize(("opener", "literal"), [
+    ("~~~", "```"),
+    ("````", "```"),
+    ("```", "``` nope"),
+    ("```", "    ```"),
+])
+def test_literal_marker_does_not_close_fence(opener, literal):
+    example = f"{opener}\n{literal}\n# Fake {{#no}}\n## Fake too\n"
+    md = f"# One {{#one}}\n\n{example}{opener}\n\n# Two {{#two}}\n"
+    assert chunk_markdown(md) == [md[:md.index("# Two")], "# Two {#two}\n"]
+    cleaned, ids = _extract_heading_ids(md)
+    assert ids == ["one", "two"]
+    assert example in cleaned
+    assert _first_heading_text(example + opener + "\n# Real\n") == "Real"
+
+
+def test_four_spaces_do_not_open_fence():
+    md = "# One\n\ntext\n\n    ```\n\n# Two\n"
+    assert len(chunk_markdown(md)) == 2

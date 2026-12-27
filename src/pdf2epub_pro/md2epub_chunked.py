@@ -108,7 +108,7 @@ _H1_LINE_RE = re.compile(r"^# (?!#)")
 _H2_LINE_RE = re.compile(r"^## (?!#)")
 _HEADING_LINE_RE = re.compile(r"^(#{1,6}) +(.+?)\s*$")
 _ATTR_ID_RE = re.compile(r"\s+\{#([A-Za-z][\w.:-]*)\}\s*$")
-_FENCE_OPEN_RE = re.compile(r"^\s{0,3}(```+|~~~+)")
+_FENCE_OPEN_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})(.*)")
 
 
 def _heading_offsets(md: str, line_pred) -> list[int]:
@@ -122,12 +122,8 @@ def _heading_offsets(md: str, line_pred) -> list[int]:
     """
     starts: list[int] = []
     offset = 0
-    in_fence = False
-    for line in md.splitlines(keepends=True):
-        stripped_for_fence = line.rstrip("\n").lstrip()
-        if _FENCE_OPEN_RE.match(stripped_for_fence):
-            in_fence = not in_fence
-        elif not in_fence and line_pred(line):
+    for line, in_fence in _iter_lines_with_fence_state(md, keepends=True):
+        if not in_fence and line_pred(line):
             starts.append(offset)
         offset += len(line)
     return starts
@@ -213,25 +209,20 @@ def chunk_markdown(md: str, max_bytes: int = MAX_CHUNK_BYTES) -> list[str]:
 
 # ---- attr_list shim --------------------------------------------------------
 
-def _iter_lines_with_fence_state(md: str):
-    """Yield (line, in_fence) for every line in `md`.
-
-    Tracks ```` ``` ```` and ``~~~`` fenced code blocks so callers can
-    skip "heading-looking" lines that are actually example content
-    inside a fence.  The fence-open/close line itself is reported as
-    in_fence=False so callers that *do* want to process the marker line
-    (rare) still can; in_fence reflects the state of the BODY.
-    """
-    in_fence = False
-    for line in md.splitlines():
-        stripped = line.lstrip()
-        if _FENCE_OPEN_RE.match(stripped):
-            # toggle AFTER yielding so the marker line is not reported
-            # as in-fence content.
-            yield line, in_fence
-            in_fence = not in_fence
-            continue
-        yield line, in_fence
+def _iter_lines_with_fence_state(md: str, *, keepends=False):
+    """Mark fences and their contents, including unclosed blocks through EOF."""
+    fence = None
+    for line in md.splitlines(keepends=keepends):
+        marker = _FENCE_OPEN_RE.match(line)
+        if fence is not None:
+            if marker and marker[1].startswith(fence) and not marker[2].strip(" \t\r"):
+                fence = None
+            yield line, True
+        elif marker and (marker[1][0] == "~" or "`" not in marker[2]):
+            fence = marker[1]
+            yield line, True
+        else:
+            yield line, False
 
 
 def _extract_heading_ids(md: str) -> tuple[str, list[str | None]]:
