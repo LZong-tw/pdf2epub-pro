@@ -32,14 +32,14 @@ import json
 import os
 import shutil
 import sys
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .chunker import Chunk, sample_chunks
 from .differ import (
     DEFAULT_MODEL,
-    DEFAULT_SYSTEM_PROMPT,
     Finding,
     build_cli_prompt,
     claude_cli_call_fn,
@@ -170,7 +170,7 @@ def _write_report(out_path: Path, pdf_path: Path, epub_path: Path,
         for f in fs:
             by_sev[f.severity] = by_sev.get(f.severity, 0) + 1
     lines: list[str] = [
-        f"# pdf2epub-llmdiff report",
+        "# pdf2epub-llmdiff report",
         "",
         f"- **generated:** {now}",
         f"- **pdf:** `{pdf_path}`",

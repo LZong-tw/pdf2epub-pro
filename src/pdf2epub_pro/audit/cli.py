@@ -19,8 +19,8 @@ import io
 import json
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 from .framework import (
     Finding,
@@ -57,10 +57,10 @@ def _fmt_md_report(findings: list[Finding]) -> str:
     lines = [
         "# pdf2epub-audit report",
         "",
-        f"Total findings: **{len(findings)}** "
+        (f"Total findings: **{len(findings)}** "
         f"(error: {sev_counts.get('error', 0)}, "
         f"warn: {sev_counts.get('warn', 0)}, "
-        f"info: {sev_counts.get('info', 0)})",
+        f"info: {sev_counts.get('info', 0)})"),
         "",
     ]
     if not findings:
@@ -102,12 +102,12 @@ def _force_utf8_stdout() -> None:
         try:
             stream.reconfigure(encoding="utf-8", errors="replace")
             return
-        except Exception:
+        except Exception:  # noqa: BLE001, S110 - Try the wrapper for any host stream failure.
             pass
     try:
         sys.stdout = io.TextIOWrapper(stream.buffer, encoding="utf-8", errors="replace")
-    except Exception:
-        pass  # fall back to whatever the host gave us
+    except Exception:  # noqa: BLE001, S110 - Keep the host stream if wrapping fails.
+        pass
 
 
 def main(argv: list[str] | None = None) -> int:

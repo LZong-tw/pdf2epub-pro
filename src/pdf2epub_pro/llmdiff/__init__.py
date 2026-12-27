@@ -31,8 +31,8 @@ from .differ import (
 from .renderer import render_epub_chunk, render_pdf_page
 
 __all__ = [
-    "Chunk",
     "DEFAULT_SYSTEM_PROMPT",
+    "Chunk",
     "Finding",
     "build_cli_prompt",
     "build_request",

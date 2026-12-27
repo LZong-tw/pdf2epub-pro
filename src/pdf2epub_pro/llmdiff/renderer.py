@@ -89,7 +89,7 @@ def _try_playwright_render(html: str, css: str, out_path: Path) -> bool:
             finally:
                 browser.close()
         return True
-    except Exception:  # pragma: no cover - browser missing/locked
+    except Exception:  # noqa: BLE001 - Fall back on any browser failure.  # pragma: no cover
         return False
 
 

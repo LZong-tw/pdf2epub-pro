@@ -13,7 +13,7 @@ from collections import Counter
 from pathlib import Path
 
 import pypdfium2 as pdfium
-import pypdfium2.raw as raw
+from pypdfium2 import raw
 
 # When a PDF link annotation contains a relative path instead of a full URL
 # (rare but happens — e.g. AWS Well-Architected cross-references), prepend
@@ -65,9 +65,7 @@ def _is_safe_key(key: str) -> bool:
     if norm in _STOPWORD_LINK_TEXTS:
         return False
     # Single short word is too risky — too many incidental matches.
-    if " " not in norm and len(norm) < 6:
-        return False
-    return True
+    return " " in norm or len(norm) >= 6
 
 
 def extract_links(pdf_path: Path, *, no_cache: bool = False):

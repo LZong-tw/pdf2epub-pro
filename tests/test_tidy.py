@@ -3,6 +3,7 @@ from pdf2epub_pro.tidy import (
     apply_corpus_fixes,
     consolidate_title,
     demote_subsections_aws,
+    escape_prose_dollars,
     fix_digit_headings,
     fix_digit_headings_text,
     heal_broken_sentences,
@@ -17,15 +18,13 @@ from pdf2epub_pro.tidy import (
     strip_chunk_dividers,
     strip_emphasis_inner_space,
     strip_orphan_dashes,
-    escape_prose_dollars,
-    wrap_aligned_math,
-    strip_placeholder_image_alt,
     strip_orphan_page_numbers,
+    strip_placeholder_image_alt,
     strip_toc,
     tidy,
     un_glue_compounds,
+    wrap_aligned_math,
 )
-
 
 # ---------------------------------------------------------------------- strip
 
@@ -638,15 +637,35 @@ def test_fix_digit_headings_text_generic_passthrough():
 
 
 def test_tidy_generic_rebuilds_numbered_chapter_hierarchy():
-    src = "\n".join([
-        "## 01", "", "## INTRODUCTION", "",
-        "## 1.1 From networked systems", "", "Body.", "",
-        "## 1.1.1 Distributed versus decentralized", "", "Body.", "",
-        "## 1.2 Design goals", "", "Body.", "",
-        "## 02", "", "## ARCHITECTURES", "",
-        "## 2.1 Architectural styles", "", "Body.", "",
-        "## 2.2 Middleware", "", "Body.", "",
-    ])
+    src = (
+        "## 01\n"
+        "\n"
+        "## INTRODUCTION\n"
+        "\n"
+        "## 1.1 From networked systems\n"
+        "\n"
+        "Body.\n"
+        "\n"
+        "## 1.1.1 Distributed versus decentralized\n"
+        "\n"
+        "Body.\n"
+        "\n"
+        "## 1.2 Design goals\n"
+        "\n"
+        "Body.\n"
+        "\n"
+        "## 02\n"
+        "\n"
+        "## ARCHITECTURES\n"
+        "\n"
+        "## 2.1 Architectural styles\n"
+        "\n"
+        "Body.\n"
+        "\n"
+        "## 2.2 Middleware\n"
+        "\n"
+        "Body.\n"
+    )
     out = tidy(src, doc_title="My Book", ruleset="generic").splitlines()
     assert "# 1 INTRODUCTION" in out
     assert "# 2 ARCHITECTURES" in out
@@ -676,27 +695,26 @@ def test_indent_lettered_sublists():
 def test_tidy_end_to_end_aws_pipeline():
     # Each line that could be merged by heal_broken_sentences ends with a
     # sentence terminator so the assertion targets stay stable.
-    src = "\n".join([
-        "## Table of Contents",
-        "| Foo .... | 1 |",
-        "",
-        "## AWS Well-Architected Framework",
-        "",
-        "Some intro about the WellArchitected approach.",
-        "",
-        "## Security",
-        "",
-        "## 1. Identify roles",
-        "",
-        "- a. Use IAM.",
-        "",
-        "Machine- learning is great.",
-        "",
-        "See[the doc](wellarchitected\\latest\\foo.html)now.",
-        "",
-        "![Image](local_artifacts/diagram.png)",
-        "",
-    ])
+    src = (
+        "## Table of Contents\n"
+        "| Foo .... | 1 |\n"
+        "\n"
+        "## AWS Well-Architected Framework\n"
+        "\n"
+        "Some intro about the WellArchitected approach.\n"
+        "\n"
+        "## Security\n"
+        "\n"
+        "## 1. Identify roles\n"
+        "\n"
+        "- a. Use IAM.\n"
+        "\n"
+        "Machine- learning is great.\n"
+        "\n"
+        "See[the doc](wellarchitected\\latest\\foo.html)now.\n"
+        "\n"
+        "![Image](local_artifacts/diagram.png)\n"
+    )
     out = tidy(src, doc_title="My Book", ruleset="aws")
     lines = out.splitlines()
     assert "# My Book" in lines  # title consolidated

@@ -2,9 +2,10 @@
 from __future__ import annotations
 
 import abc
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Iterable, Literal
+from typing import Literal
 
 Severity = Literal["info", "warn", "error"]
 _SEVERITY_RANK = {"info": 0, "warn": 1, "error": 2}

@@ -12,7 +12,6 @@ from pdf2epub_pro.fetch_refs import (
     make_filter,
 )
 
-
 # ------------------------------------------------------------------- mojibake
 
 

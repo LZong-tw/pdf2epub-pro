@@ -11,12 +11,12 @@ from pathlib import Path
 import pytest
 
 from pdf2epub_pro.audit.detectors_md import (
-    ExternalImageLinkDetector,
     BulletAsHeadingDetector,
     CodeFenceFalsePositiveDetector,
     CodeFenceMissingDetector,
-    GluedCompoundDetector,
     EmptyHeadingDetector,
+    ExternalImageLinkDetector,
+    GluedCompoundDetector,
     H1ExplosionDetector,
     HyphenBreakArtifactDetector,
     ListingPageContaminationDetector,

@@ -4,11 +4,11 @@ Both bugs here dropped every diagram from the EPUB *silently* — the audit
 count doesn't move when an `![](…)` fails to become an `<img>`, so only an
 explicit test catches a regression.  See CLAUDE.md "dropped image references".
 """
-from markdown_it import MarkdownIt
-
 import re
 
-import pdf2epub_pro.split as split
+from markdown_it import MarkdownIt
+
+from pdf2epub_pro import split
 from pdf2epub_pro.split import (
     _IMG_PATH_RE,
     absorb_artifacts,

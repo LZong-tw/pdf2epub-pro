@@ -17,7 +17,6 @@ from pathlib import Path
 
 from ._tools import pandoc_path, share_dir
 
-
 # Pandoc's `markdown` reader has every python-markdown extension we need
 # except `abbreviations` (off by default — turn it on).  We also DISABLE
 # the math-mode and raw-tex extensions: book content here is prose and
@@ -109,7 +108,7 @@ def _build_metadata_yaml(*,
         if len(parts) > 1:
             lines.append("creator:")
             for a in parts:
-                lines.append(f"  - role: author")
+                lines.append("  - role: author")
                 lines.append(f"    text: {_yaml_str(a)}")
         else:
             lines.append(f"author: {_yaml_str(parts[0] if parts else authors)}")
@@ -127,7 +126,7 @@ def _build_metadata_yaml(*,
     # contributor entries and maps it onto opf:role.
     if book_producer:
         lines.append("contributor:")
-        lines.append(f"  - role: bkp")
+        lines.append("  - role: bkp")
         lines.append(f"    text: {_yaml_str(book_producer)}")
     lines.append("---")
     lines.append("")
