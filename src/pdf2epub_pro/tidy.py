@@ -764,11 +764,18 @@ def apply_corpus_fixes(lines, ruleset):
 # `\begin{aligned}...\end{aligned}` makes it valid and pandoc renders MathML.
 # Skipped when the block already carries its own environment (cases, array,
 # matrix ...) so we never double-wrap.
-_DISPLAY_MATH_RE = re.compile(r"\$\$(.+?)\$\$")
+# Match complete code spans first, including shorter backtick runs inside.
+_DOLLAR_TOKEN_RE = re.compile(
+    r"(?<!`)(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)"
+    r"|\$\$(?P<body>.*?)\$\$"
+    r"|(?<!\\)(?P<dollar>\$)"
+)
 
 
 def _maybe_wrap_aligned(m):
-    body = m.group(1)
+    body = m["body"]
+    if body is None:
+        return m.group(0)
     has_align = ("&" in body) or ("\\" + "\\" in body)
     if has_align and (r"\begin{" not in body):
         return r"$$\begin{aligned}" + body + r"\end{aligned}$$"
@@ -781,7 +788,7 @@ def wrap_aligned_math(lines):
     output so per-line substitution is sufficient."""
     mask = _fence_mask(lines)
     return [
-        line if mask[i] else _DISPLAY_MATH_RE.sub(_maybe_wrap_aligned, line)
+        line if mask[i] else _DOLLAR_TOKEN_RE.sub(_maybe_wrap_aligned, line)
         for i, line in enumerate(lines)
     ]
 
@@ -796,15 +803,8 @@ def wrap_aligned_math(lines):
 # other '$'.  A real inline $...$ formula, if one ever appeared, would show
 # as literal text rather than corrupt the surrounding prose -- a visible,
 # recoverable degradation instead of silent loss.
-_DOLLAR_TOKEN_RE = re.compile(
-    r"(\$\$.*?\$\$)"      # 1: display-math block (single line)
-    r"|(`+[^`]*`+)"        # 2: inline code span
-    r"|(?<!\\)(\$)"       # 3: a bare, unescaped dollar
-)
-
-
 def _dollar_repl(m):
-    return r"\$" if m.group(3) else m.group(0)
+    return r"\$" if m["dollar"] else m.group(0)
 
 
 def escape_prose_dollars(lines):
