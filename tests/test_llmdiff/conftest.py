@@ -44,7 +44,7 @@ def make_tiny_pdf(out_path: Path, pages: list[str]) -> Path:
     font_obj_id = 3 + 2 * n
 
     # Object 1: Catalog
-    add(f"<</Type/Catalog/Pages 2 0 R>>".encode())
+    add(b"<</Type/Catalog/Pages 2 0 R>>")
 
     # Object 2: Pages (Kids placeholder filled below)
     page_obj_ids = list(range(3, 3 + n))

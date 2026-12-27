@@ -112,6 +112,7 @@ def pandoc_can_mathml(body: str, *, timeout: float = 30.0) -> bool:
                 "html5",
                 "--mathml",
             ],
+            check=False,
             input=src,
             capture_output=True,
             text=True,

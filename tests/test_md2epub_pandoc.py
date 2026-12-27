@@ -3,7 +3,6 @@
 Skips entirely if pandoc isn't installed — the surrounding pdf2epub-pro
 test suite stays portable across environments that only have Calibre.
 """
-import shutil
 import zipfile
 from pathlib import Path
 

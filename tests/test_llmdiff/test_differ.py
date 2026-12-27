@@ -12,9 +12,7 @@ from PIL import Image
 from pdf2epub_pro.llmdiff import differ
 from pdf2epub_pro.llmdiff.chunker import Chunk, sample_chunks
 from pdf2epub_pro.llmdiff.differ import (
-    DEFAULT_MODEL,
     DEFAULT_SYSTEM_PROMPT,
-    Finding,
     build_cli_prompt,
     build_request,
     claude_cli_call_fn,

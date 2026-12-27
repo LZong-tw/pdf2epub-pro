@@ -10,9 +10,9 @@ import re
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from html.parser import HTMLParser
 from pathlib import Path
-from typing import Iterable
 
 from .framework import EpubDetector, Finding, register_epub_detector
 
@@ -93,8 +93,7 @@ def _parse_member(zf: zipfile.ZipFile, name: str) -> _CollectingParser:
         return parser
     try:
         parser.feed(raw)
-    except Exception:
-        # html.parser is lenient — but guard against pathological input.
+    except Exception:  # noqa: BLE001, S110 - Keep partial results for malformed XHTML.
         pass
     return parser
 

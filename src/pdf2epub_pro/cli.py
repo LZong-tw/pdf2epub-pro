@@ -14,26 +14,22 @@ permanently with the ``PDF2EPUB_BUILD_ROOT`` environment variable.
 """
 import argparse
 import json
-import shutil
 from pathlib import Path
 
 from . import __version__
+from .fetch_refs import fetch_refs
+from .formula_fallback import apply_formula_image_fallback
+from .make_cover import make_cover, render_pdf_cover
+from .md2epub import md2epub
+from .md2epub_chunked import md2epub_chunked
+from .md2epub_pandoc import md2epub_pandoc
+from .restore_links import restore_pdf_links
 from .split import safe_artifacts_dirname, split_pdf_to_md
 from .tidy import tidy
-from .restore_links import restore_pdf_links
-from .fetch_refs import fetch_refs
-from .make_cover import make_cover, render_pdf_cover
-from .formula_fallback import apply_formula_image_fallback
-from .md2epub import md2epub
-from .md2epub_pandoc import md2epub_pandoc
-from .md2epub_chunked import md2epub_chunked
 from .workspace import (
     build_dir_for,
     clean_build_dirs,
-    default_build_root,
-    list_build_dirs,
 )
-
 
 # Backend dispatch: --synthesizer picks the markdown→EPUB stage.
 # Default is `pandoc` — broadest feature parity (typography,
@@ -158,14 +154,14 @@ def cmd_convert(args):
     # 6. md → EPUB via the selected synthesizer (default: pandoc — see
     #    _SYNTHESIZERS for trade-off notes).
     synth = _SYNTHESIZERS[args.synthesizer]
-    synth_kwargs = dict(
-        title=args.title,
-        authors=args.authors,
-        language=args.language,
-        publisher=args.authors,
-        tags=args.tags,
-        cover=cover_arg,
-    )
+    synth_kwargs = {
+        "title": args.title,
+        "authors": args.authors,
+        "language": args.language,
+        "publisher": args.authors,
+        "tags": args.tags,
+        "cover": cover_arg,
+    }
     if args.synthesizer == "pandoc":
         synth_kwargs["math"] = args.math
     elif args.math:

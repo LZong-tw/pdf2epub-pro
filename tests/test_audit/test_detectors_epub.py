@@ -9,8 +9,6 @@ from __future__ import annotations
 import zipfile
 from pathlib import Path
 
-import pytest
-
 from pdf2epub_pro.audit.detectors_epub import (
     BrokenInternalAnchorDetector,
     DuplicateIdDetector,
@@ -23,7 +21,6 @@ from pdf2epub_pro.audit.detectors_epub import (
     OpfManifestSpineConsistencyDetector,
     RelativeHrefSkeletonDetector,
 )
-
 
 _MIMETYPE = "application/epub+zip"
 _CONTAINER_XML = """<?xml version="1.0"?>

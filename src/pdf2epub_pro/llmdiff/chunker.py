@@ -20,7 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pypdfium2 as pdfium
-from lxml import etree, html as lxml_html
+from lxml import etree
+from lxml import html as lxml_html
 
 # Heuristic: characters that, when split on, give us "words" for anchor
 # selection. Keep letters, digits, and a handful of stable punctuation.
@@ -154,9 +155,8 @@ def _epub_xhtml_members(epub_path: Path) -> list[str]:
 
 
 def _read_xhtml(epub_path: Path, member: str) -> str:
-    with zipfile.ZipFile(epub_path, "r") as zf:
-        with zf.open(member) as fh:
-            return fh.read().decode("utf-8", errors="replace")
+    with zipfile.ZipFile(epub_path, "r") as zf, zf.open(member) as fh:
+        return fh.read().decode("utf-8", errors="replace")
 
 
 def _block_texts(xhtml_src: str) -> list[str]:

@@ -18,9 +18,10 @@ import json
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .chunker import Chunk
 from .renderer import render_epub_chunk, render_pdf_page
@@ -170,6 +171,7 @@ def _run_cli_backend(executable: str, prompt: str, model: str,
     try:
         completed = subprocess.run(
             [executable, "-p", prompt],
+            check=False,
             capture_output=True,
             text=True,
             timeout=timeout,

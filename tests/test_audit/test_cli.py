@@ -11,7 +11,6 @@ import pytest
 
 from pdf2epub_pro.audit import cli as audit_cli
 
-
 _MIMETYPE = "application/epub+zip"
 _CONTAINER_XML = """<?xml version="1.0"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">

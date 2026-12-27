@@ -59,7 +59,7 @@ def run_docling(chunk_pdf: Path, out_dir: Path, with_images: bool,
     env = {**os.environ, "CUDA_VISIBLE_DEVICES": "-1"}
     cmd = _docling_cmd(chunk_pdf, out_dir, with_images, enrich_formula,
                        emit_json)
-    r = subprocess.run(cmd, env=env, capture_output=True, text=True,
+    r = subprocess.run(cmd, check=False, env=env, capture_output=True, text=True,
                        encoding="utf-8", errors="replace")
     if r.returncode != 0:
         sys.stderr.write(r.stdout)

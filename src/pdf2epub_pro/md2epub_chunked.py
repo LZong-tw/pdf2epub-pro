@@ -67,14 +67,13 @@ import shutil
 import subprocess
 import tempfile
 import uuid
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 from lxml import etree
 from markdown_it import MarkdownIt
 
 from ._tools import ebook_convert_path, share_dir
-
 
 # ---- knobs -----------------------------------------------------------------
 

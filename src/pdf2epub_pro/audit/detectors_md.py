@@ -7,8 +7,9 @@ Each detector subclasses :class:`MarkdownDetector`, declares a unique
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
+from typing import ClassVar
 
 from .framework import Finding, MarkdownDetector, register_md_detector
 
@@ -158,7 +159,7 @@ class CodeFenceMissingDetector(MarkdownDetector):
                             file=str(path),
                             line=i + 1,
                             message=f"inline backtick span spans {j - i + 1} lines",
-                            snippet=lines[i].rstrip()[:160],
+                            snippet=line.rstrip()[:160],
                         )
                         break
 
@@ -333,7 +334,7 @@ class HyphenBreakArtifactDetector(MarkdownDetector):
     default_severity = "warn"
 
     # Tiny known list — keeps false-positive rate down; extend as audit surfaces more.
-    _COMPOUNDS = {
+    _COMPOUNDS: ClassVar[set[str]] = {
         "cloud-based", "cloud-native", "cost-effective", "cross-account",
         "cross-region", "data-driven", "end-to-end", "event-driven",
         "fault-tolerant", "fine-grained", "high-availability", "long-running",

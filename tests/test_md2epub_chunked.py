@@ -18,7 +18,6 @@ from pdf2epub_pro.md2epub_chunked import (
     md2epub_chunked,
 )
 
-
 # ---- pure-string units ------------------------------------------------------
 
 def test_chunk_markdown_ignores_headings_inside_fenced_code():
@@ -28,27 +27,26 @@ def test_chunk_markdown_ignores_headings_inside_fenced_code():
     # treats them as real H1s and miscarves the chunk, cascading into
     # markdown-it interpreting the rest of the fence as code and
     # silently dropping any images underneath.
-    md = "\n".join([
-        "# Real H1 A",
-        "Body A.",
-        "",
-        "Some intro.",
-        "",
-        "```",
-        "# Fake H1 inside fence",
-        "## Fake H2 inside fence",
-        "",
-        "Example content with ![embedded](img.png).",
-        "```",
-        "",
-        "More body of Real H1 A.",
-        "",
-        "![real image](real-img.png)",
-        "",
-        "# Real H1 B",
-        "Body B.",
-        "",
-    ])
+    md = (
+        "# Real H1 A\n"
+        "Body A.\n"
+        "\n"
+        "Some intro.\n"
+        "\n"
+        "```\n"
+        "# Fake H1 inside fence\n"
+        "## Fake H2 inside fence\n"
+        "\n"
+        "Example content with ![embedded](img.png).\n"
+        "```\n"
+        "\n"
+        "More body of Real H1 A.\n"
+        "\n"
+        "![real image](real-img.png)\n"
+        "\n"
+        "# Real H1 B\n"
+        "Body B.\n"
+    )
     chunks = chunk_markdown(md)
     # Exactly two chunks: one per REAL H1.  The fenced fake `#` lines
     # must not introduce extra chunks.
@@ -62,17 +60,16 @@ def test_chunk_markdown_ignores_headings_inside_fenced_code():
 
 
 def test_extract_heading_ids_skips_fenced_pound_lines():
-    md = "\n".join([
-        "# A {#first}",
-        "",
-        "```",
-        "# Not a heading",
-        "## Also not",
-        "```",
-        "",
-        "## B {#second}",
-        "",
-    ])
+    md = (
+        "# A {#first}\n"
+        "\n"
+        "```\n"
+        "# Not a heading\n"
+        "## Also not\n"
+        "```\n"
+        "\n"
+        "## B {#second}\n"
+    )
     cleaned, ids = _extract_heading_ids(md)
     # Only the real headings produce id entries.
     assert ids == ["first", "second"]
@@ -82,17 +79,16 @@ def test_extract_heading_ids_skips_fenced_pound_lines():
 
 
 def test_chunk_markdown_splits_at_h1_only_when_no_oversize():
-    md = "\n".join([
-        "# One",
-        "Body one.",
-        "## Sub",
-        "Sub body.",
-        "# Two",
-        "Body two.",
-        "# Three",
-        "Body three.",
-        "",
-    ])
+    md = (
+        "# One\n"
+        "Body one.\n"
+        "## Sub\n"
+        "Sub body.\n"
+        "# Two\n"
+        "Body two.\n"
+        "# Three\n"
+        "Body three.\n"
+    )
     chunks = chunk_markdown(md)
     assert len(chunks) == 3
     assert chunks[0].startswith("# One")
@@ -122,16 +118,16 @@ def test_chunk_markdown_preserves_preamble_without_h1():
 
 
 def test_extract_heading_ids_strips_trailing_attr_lists():
-    md = "\n".join([
-        "# Top",
-        "body",
-        "## With Id {#ref-0001}",
-        "body two",
-        "## Plain heading",
-        "body three",
-        "### Deep {#deep.ref}",
-        "x",
-    ])
+    md = (
+        "# Top\n"
+        "body\n"
+        "## With Id {#ref-0001}\n"
+        "body two\n"
+        "## Plain heading\n"
+        "body three\n"
+        "### Deep {#deep.ref}\n"
+        "x"
+    )
     cleaned, ids = _extract_heading_ids(md)
     assert "{#" not in cleaned
     assert ids == [None, "ref-0001", None, "deep.ref"]
@@ -203,38 +199,35 @@ needs_calibre = pytest.mark.skipif(
 def test_full_pipeline_produces_valid_epub(tmp_path: Path):
     md = tmp_path / "fixture.md"
     md.write_text(
-        "\n".join([
-            "# Introduction",
-            "",
-            "Hello world. This is the intro chapter.",
-            "",
-            "## Sub of intro",
-            "",
-            "Sub paragraph.",
-            "",
-            "# Chapter Two",
-            "",
-            "Body text for chapter two.",
-            "",
-            "## Section A {#sec-a}",
-            "",
-            "Paragraph under section A.",
-            "",
-            "## Section B",
-            "",
-            "Paragraph under section B.",
-            "",
-            "# Appendix",
-            "",
-            "## Ref One {#ref-0001}",
-            "",
-            "Source body for ref one.",
-            "",
-            "## Ref Two {#ref-0002}",
-            "",
-            "Source body for ref two.",
-            "",
-        ]),
+        "# Introduction\n"
+        "\n"
+        "Hello world. This is the intro chapter.\n"
+        "\n"
+        "## Sub of intro\n"
+        "\n"
+        "Sub paragraph.\n"
+        "\n"
+        "# Chapter Two\n"
+        "\n"
+        "Body text for chapter two.\n"
+        "\n"
+        "## Section A {#sec-a}\n"
+        "\n"
+        "Paragraph under section A.\n"
+        "\n"
+        "## Section B\n"
+        "\n"
+        "Paragraph under section B.\n"
+        "\n"
+        "# Appendix\n"
+        "\n"
+        "## Ref One {#ref-0001}\n"
+        "\n"
+        "Source body for ref one.\n"
+        "\n"
+        "## Ref Two {#ref-0002}\n"
+        "\n"
+        "Source body for ref two.\n",
         encoding="utf-8",
     )
     out = tmp_path / "out.epub"
@@ -261,7 +254,7 @@ def test_full_pipeline_produces_valid_epub(tmp_path: Path):
         from xml.etree import ElementTree as ET
         ET.fromstring(opf_xml)
         # At least three content xhtml chunks should be present (one per H1).
-        xhtml_chunks = [n for n in names if n.endswith(".xhtml") or n.endswith(".html")]
+        xhtml_chunks = [n for n in names if n.endswith((".xhtml", ".html"))]
         assert len(xhtml_chunks) >= 3
         # Nav / TOC presence: EPUB 3 ships a nav.xhtml or a toc.ncx.
         assert any("nav" in n.lower() for n in names) or any(
@@ -292,20 +285,17 @@ def test_body_images_referenced_in_markdown_land_in_epub(tmp_path: Path):
 
     md = tmp_path / "with-images.md"
     md.write_text(
-        "\n".join([
-            "# Chapter One",
-            "",
-            "First image:",
-            "",
-            "![Alpha](fixture_artifacts/alpha.png)",
-            "",
-            "# Chapter Two",
-            "",
-            "Second image:",
-            "",
-            "![Bravo](fixture_artifacts/bravo.jpg)",
-            "",
-        ]),
+        "# Chapter One\n"
+        "\n"
+        "First image:\n"
+        "\n"
+        "![Alpha](fixture_artifacts/alpha.png)\n"
+        "\n"
+        "# Chapter Two\n"
+        "\n"
+        "Second image:\n"
+        "\n"
+        "![Bravo](fixture_artifacts/bravo.jpg)\n",
         encoding="utf-8",
     )
 
@@ -351,25 +341,22 @@ def test_body_image_inside_fenced_block_is_not_silently_dropped(tmp_path: Path):
 
     md = tmp_path / "fenced.md"
     md.write_text(
-        "\n".join([
-            "# Real Chapter",
-            "",
-            "Some intro.",
-            "",
-            "```",
-            "# Playbook Title ## Playbook Info | A | B | C",
-            "## Steps 1. step one",
-            "```",
-            "",
-            "Body resumes here:",
-            "",
-            "![PostFence](fixture_artifacts/post-fence.png)",
-            "",
-            "# Next Real Chapter",
-            "",
-            "Done.",
-            "",
-        ]),
+        "# Real Chapter\n"
+        "\n"
+        "Some intro.\n"
+        "\n"
+        "```\n"
+        "# Playbook Title ## Playbook Info | A | B | C\n"
+        "## Steps 1. step one\n"
+        "```\n"
+        "\n"
+        "Body resumes here:\n"
+        "\n"
+        "![PostFence](fixture_artifacts/post-fence.png)\n"
+        "\n"
+        "# Next Real Chapter\n"
+        "\n"
+        "Done.\n",
         encoding="utf-8",
     )
 
@@ -389,20 +376,17 @@ def test_body_image_inside_fenced_block_is_not_silently_dropped(tmp_path: Path):
 def test_ids_round_trip_into_epub(tmp_path: Path):
     md = tmp_path / "fixture.md"
     md.write_text(
-        "\n".join([
-            "# Top",
-            "",
-            "Intro.",
-            "",
-            "## Marked One {#ref-0001}",
-            "",
-            "First body.",
-            "",
-            "## Marked Two {#ref-0002}",
-            "",
-            "Second body.",
-            "",
-        ]),
+        "# Top\n"
+        "\n"
+        "Intro.\n"
+        "\n"
+        "## Marked One {#ref-0001}\n"
+        "\n"
+        "First body.\n"
+        "\n"
+        "## Marked Two {#ref-0002}\n"
+        "\n"
+        "Second body.\n",
         encoding="utf-8",
     )
     out = tmp_path / "out.epub"
@@ -411,7 +395,7 @@ def test_ids_round_trip_into_epub(tmp_path: Path):
         all_xhtml = "\n".join(
             zf.read(n).decode("utf-8", errors="replace")
             for n in zf.namelist()
-            if n.endswith(".xhtml") or n.endswith(".html")
+            if n.endswith((".xhtml", ".html"))
         )
     assert 'id="ref-0001"' in all_xhtml
     assert 'id="ref-0002"' in all_xhtml

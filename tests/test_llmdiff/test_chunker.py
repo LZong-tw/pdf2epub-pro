@@ -3,8 +3,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
 from pdf2epub_pro.llmdiff.chunker import (
     Chunk,
     _evenly_spaced_indices,

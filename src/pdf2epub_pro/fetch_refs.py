@@ -73,10 +73,10 @@ def _looks_like_code(text: str) -> bool:
     # source was almost certainly a `<pre><code>` block.
     if re.search(r"(?m)^\s*#(?:SBATCH|PBS|!/)\b", text):
         return True
-    if re.search(r"(?m)^\s*(?:aws|sudo|source|cd|export|srun|sbatch|"
-                 r"docker|kubectl|git|terraform|cdk|sam|npm|yarn)\s+\S", text):
-        return True
-    return False
+    return bool(re.search(
+        r"(?m)^\s*(?:aws|sudo|source|cd|export|srun|sbatch|"
+        r"docker|kubectl|git|terraform|cdk|sam|npm|yarn)\s+\S", text,
+    ))
 
 
 # Lines like `#SBATCH -o foo.out` and `#!/bin/bash` look like shell / SLURM
@@ -410,7 +410,7 @@ def fetch_one(url: str):
 
     try:
         r = requests.get(url, headers=HEADERS, timeout=30, allow_redirects=True)
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - One failed request must not abort the appendix.
         sys.stderr.write(f"[fetch-refs] ERROR {url}: {e}\n")
         return None
     if r.status_code != 200:
